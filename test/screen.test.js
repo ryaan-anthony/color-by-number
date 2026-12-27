@@ -17,6 +17,8 @@ const phone=()=>{ // the native side, kept in localStorage so that it outlives a
  const play=async(t,part=1)=>{await open(t.id);const q=await g.locator('#stage').boundingBox(),k=Math.min(q.width,q.height)/1000*.97;let left=Math.ceil(t.sh.filter(s=>s.l).length*part);
   for(let c=0;c<t.k&&left;c++){await g.locator('#tray button').nth(c).evaluate(b=>b.disabled||b.click());for(const s of t.sh)if(s.l&&s.c===c&&left){await g.mouse.click(q.x+(q.width-1000*k)/2+s.l[0][0]*k,q.y+(q.height-1000*k)/2+s.l[0][1]*k);left--}}await wait(1000)};
  await g.goto(U);await g.waitForSelector('#homeMedia button');await wait(900);await shot('1-home');
+ // FAST=1: textures are checked once, above, and the rest is played in flat color, for machines without a graphics chip
+ if(process.env.FAST){await ctx.addInitScript(()=>{const f=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){return k==='webgl2'?null:f.call(this,k,...a)}});await g.evaluate(()=>{GL=null;skins.clear();for(const k in blanks)delete blanks[k]})}
  A.equal(await g.locator('.shelf').count(),12);A.ok(await g.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'sideways scroll');
  // locked pictures stay shut, even by link
  await hash('hibiscus');await wait(300);A.ok(await g.isVisible('#home'));

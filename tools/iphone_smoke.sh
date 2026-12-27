@@ -21,7 +21,7 @@ run() { # name, what to wait for
   if [ $c != 0 ]; then python3 /tmp/look.py "shots/$1.png" "$2" show || true; xcrun simctl spawn "$D" log show --last 6m --style compact --predicate 'process == "App"' | grep -v -i "network\|boringssl" | tail -60; echo "FAIL: $1"; exit 1; fi
   kill -0 "$PID" || { echo "FAIL: the app closed by itself"; exit 1; }
 }
-run 1-home home; xcrun simctl terminate "$D" $ID; sleep 2
+run 1-home home; sleep 45; xcrun simctl io "$D" screenshot shots/1-home-settled.png 2>/dev/null; python3 /tmp/look.py shots/1-home-settled.png home show || true; xcrun simctl terminate "$D" $ID; sleep 2
 cp tools/iphone_check.js "$APP/public/"; sed -i '' 's#</body>#<script src="iphone_check.js"></script></body>#' "$APP/public/index.html"
 xcrun simctl install "$D" "$APP"; xcrun simctl privacy "$D" grant photos-add $ID
 M="$HOME/Library/Developer/CoreSimulator/Devices/$D/data/Media/DCIM"; count() { find "$M" -iname '*.png' 2>/dev/null | wc -l; }; B=$(count)
