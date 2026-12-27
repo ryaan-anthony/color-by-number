@@ -25,20 +25,24 @@ function win(){if(store.w.includes(T.id))return;const shut=inCat(T.cat).filter(t
 
 /* ---- artwork: one file per category, fetched the first time it is needed ---- */
 const art={};
-const load=c=>art[c]||=fetch('art/'+c.toLowerCase()+'.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(a=>{const by=new Map(PICS.map(t=>[t.id,t]));for(const t of a)Object.assign(by.get(t.id)||{},t)}).catch(e=>{delete art[c];throw e});
+// Progress from before separate patches had their own numbers: a coloured shape becomes all of its patches
+function modern(t){const r=recOf(t.id);if(!r||r.v===2)return;const at=[];t.sh.forEach((s,i)=>{if(s.o==null)at.push([]);if(s.l)at.at(-1).push(i)});const f=new Set(r.f.flatMap(i=>at[i]||[])),all=at.flat();if(store.w.includes(t.id)&&all.length-f.size<9)all.forEach(i=>f.add(i));r.f=[...f];r.v=2}
+const load=c=>art[c]||=fetch('art/'+c.toLowerCase()+'.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(a=>{const by=new Map(PICS.map(t=>[t.id,t]));for(const t of a){const p=by.get(t.id);if(p){Object.assign(p,t);modern(p)}}}).catch(e=>{delete art[c];throw e});
 
 /* ---- library ---- */
 const setup=(c,w,h=w)=>{c.width=w;c.height=h;return c.getContext('2d')};
 function thumb(c,t){const g=setup(c,380),r=recOf(t.id),m=medOf(t);g.scale(.38,.38);
- if(r?.f.length){const d=new Set(r.f);return paint(g,t,m,i=>d.has(i))}
- paint(g,t,m,no);if(!canOpen(t))return;g.beginPath();g.moveTo(1000,0);g.lineTo(1000,1000);g.lineTo(0,1000);g.clip();paint(g,t,m,yes)}
+ if(r?.f.length){const d=new Set(r.f);return paint(g,t,m,i=>d.has(i),{size:640})}
+ paint(g,t,m,no);if(!canOpen(t))return;g.beginPath();g.moveTo(1000,0);g.lineTo(1000,1000);g.lineTo(0,1000);g.clip();paint(g,t,m,yes,{size:640})}
 // thumbnails are drawn one per frame, and only once they come near the screen
 const queue=new Set();let drawing=false;
 const pump=()=>{if(drawing)return;const b=[...queue].find(b=>b.t.sh);if(!b)return;drawing=true;queue.delete(b);requestAnimationFrame(()=>{drawing=false;if(b.isConnected)thumb(b.querySelector('canvas'),b.t);pump()})};
 const thumbIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){thumbIO.unobserve(e.target);queue.add(e.target);load(e.target.t.cat).then(pump,()=>{})}},{rootMargin:'350px'});
 function tile(t){const b=document.createElement('button'),r=recOf(t.id),n=r?.f.length||0,ok=canOpen(t);b.t=t;b.className='tile';b.disabled=!ok;b.innerHTML='<span><canvas></canvas>'+(n>=t.n?`<em>${TICK}</em>`:n?`<u style="--p:${Math.max(4,n/t.n*100)}%"></u>`:'')+(ok?'':`<i class="lock">${LOCK}</i>`)+'</span>';b.append(t.name);if(!ok){const q=document.createElement('small');q.textContent=`Finish ${needPic(t)} more`;b.append(q)}b.onclick=()=>location.hash=t.id;thumbIO.observe(b);return b}
+// textures take a moment to make, so previews appear one per frame
+const jobs=[];const later=f=>{if(jobs.push(f)>1)return;const step=()=>{jobs[0]();jobs.shift();if(jobs.length)requestAnimationFrame(step)};requestAnimationFrame(step)};
 function mediaButtons(box,get,set,art){box.replaceChildren(...MEDIA.map(m=>{const b=document.createElement('button'),c=document.createElement('canvas');b.append(c,m.name);b.setAttribute('aria-pressed',get()===m.id);
- const[t,x,y,s]=art(),g=setup(c,240,120);g.scale(s,s);g.translate(-x,-y);paint(g,t,m,yes);b.onclick=()=>{set(m.id);for(const o of box.children)o.setAttribute('aria-pressed',o===b)};return b}))}
+ const[t,x,y,s]=art(),g=setup(c,240,120);g.scale(s,s);g.translate(-x,-y);later(()=>paint(g,t,m,yes,{size:640}));b.onclick=()=>{set(m.id);for(const o of box.children)o.setAttribute('aria-pressed',o===b)};return b}))}
 const heroPic=()=>PICS.find(t=>t.id==='fox');
 function hero(){const c=$('hero').firstElementChild,g=setup(c,1000,926),t=heroPic();
  // one slice of the picture in each medium
@@ -58,7 +62,7 @@ $('hero').onclick=()=>location.hash='fox';
 const cv=$('cv'),g=cv.getContext('2d');let A=document.createElement('canvas'),B=document.createElement('canvas'),av=null;
 let W=0,H=0,D=1,v={x:0,y:0,s:.4},fit=.4,anim=null,fly=null,raf=0,stale=true,last=0,playing=null;
 const isDone=i=>playing?playing.has(i):done.has(i),full=()=>done.size>=T.total;
-function render(c){const k=c.getContext('2d');if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}k.setTransform(1,0,0,1,0,0);k.clearRect(0,0,c.width,c.height);k.setTransform(v.s*D,0,0,v.s*D,v.x*D,v.y*D);paint(k,T,med,isDone,{sel:full()?-1:sel,nums:!full(),px:v.s*D,dpr:D})}
+function render(c){const k=c.getContext('2d');if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}k.setTransform(1,0,0,1,0,0);k.clearRect(0,0,c.width,c.height);k.setTransform(v.s*D,0,0,v.s*D,v.x*D,v.y*D);paint(k,T,med,isDone,{sel:full()?-1:sel,nums:!full(),px:v.s*D,dpr:D,size:2048})}
 const kick=()=>{raf||=requestAnimationFrame(frame)};
 const redraw=()=>{stale=true;kick()};
 function frame(now){raf=0;if(!T)return;let more=false;
@@ -107,9 +111,9 @@ const sheet=n=>{$('veil').hidden=!n;for(const s of['sMedia','sSave'])$(s).hidden
 $('veil').onclick=e=>{if(e.target===$('veil'))sheet()};addEventListener('keydown',e=>e.key==='Escape'&&sheet());
 $('bMedia').onclick=()=>{mediaButtons($('playMedia'),()=>med.id,id=>{rec.m=id;med=medium(id);if(rec.f.length){store.p[T.id]=rec}else store.m=id;save();anim=null;av=null;redraw();tray(false)},()=>[T,100,290,.3]);sheet('sMedia')};
 let dl=null;window.claude?.use?.('downloads').then(d=>dl=d).catch(()=>{});
-const openSave=()=>{$('out').hidden=true;$('pick').hidden=false;$('msg').textContent='';$('again').textContent='Start over';$('again').hidden=!done.size;for(const[id,f]of[['xMine',i=>done.has(i)],['xRaw',no]]){const k=setup($(id).firstElementChild,360);k.scale(.36,.36);paint(k,T,med,f)}sheet('sSave')};
+const openSave=()=>{$('out').hidden=true;$('pick').hidden=false;$('msg').textContent='';$('again').textContent='Start over';$('again').hidden=!done.size;for(const[id,f]of[['xMine',i=>done.has(i)],['xRaw',no]]){const k=setup($(id).firstElementChild,360);k.scale(.36,.36);paint(k,T,med,f,{size:2048})}sheet('sSave')};
 $('bSave').onclick=$('bSave2').onclick=openSave;
-function picture(raw){const S=2048,c=document.createElement('canvas'),n=T.k,per=Math.ceil(n/Math.ceil(n/14)),rows=Math.ceil(n/per),cell=S/per,k=setup(c,S,S+(raw?rows*150+40:0));k.fillStyle='#fff';k.fillRect(0,0,c.width,c.height);k.save();k.scale(S/1000,S/1000);paint(k,T,med,raw?no:i=>done.has(i),{nums:raw,px:S/1000});k.restore();
+function picture(raw){const S=2048,c=document.createElement('canvas'),n=T.k,per=Math.ceil(n/Math.ceil(n/14)),rows=Math.ceil(n/per),cell=S/per,k=setup(c,S,S+(raw?rows*150+40:0));k.fillStyle='#fff';k.fillRect(0,0,c.width,c.height);k.save();k.scale(S/1000,S/1000);paint(k,T,med,raw?no:i=>done.has(i),{nums:raw,px:S/1000,size:2048});k.restore();
  if(raw)T.pal.slice(0,T.k).forEach((h,i)=>{const x=(i%per+.5)*cell,y=S+95+(i/per|0)*150,q=tint(h,med);k.beginPath();k.arc(x,y,54,0,7);k.fillStyle=q;k.fill();k.lineWidth=3;k.strokeStyle='#8d809b';k.stroke();k.fillStyle=textOn(q);k.font='700 46px Gabarito,system-ui,sans-serif';k.textAlign='center';k.textBaseline='middle';k.fillText(i+1,x,y+2)});return c}
 async function out(raw){const c=picture(raw),name=T.id+(raw?'-template':'')+'.png';$('msg').textContent='Saving…';const blob=await new Promise(r=>c.toBlob(r,'image/png'));
  if(native){try{const data=await new Promise((ok,no)=>{const f=new FileReader;f.onload=()=>ok(f.result.split(',')[1]);f.onerror=no;f.readAsDataURL(blob)});await native.SavePicture.save({data,name});buzz(true);$('msg').textContent='Saved to Photos'}
@@ -123,8 +127,10 @@ $('again').onclick=e=>{if(e.target.textContent==='Start over'){e.target.textCont
 async function open(id){const t=PICS.find(t=>t.id===id);T=null;show('play');$('name').textContent=t.name;$('pct').textContent='';$('tray').replaceChildren();$('end').hidden=true;$('float').hidden=true;g.clearRect(0,0,cv.width,cv.height);
  if(!t.sh)try{$('stage').classList.add('wait');await load(t.cat)}catch{$('pct').textContent='Could not load. Check your connection';return}finally{$('stage').classList.remove('wait')}
  if(location.hash.slice(1)!==id)return;
- T=prep(t);const r=recOf(id);rec=r||{f:[],m:store.m,at:0};done=new Set(rec.f);med=medium(rec.m);sel=0;while(sel<T.k-1&&!left(sel))sel++;news=[];$('news').hidden=true;playing=anim=fly=null;ptr.clear();hintN=0;
- const f=full();$('tray').hidden=$('float').hidden=f;$('end').hidden=!f;tray();size()}
+ T=prep(t);const r=recOf(id);rec=r||{f:[],m:store.m,at:0,v:2};done=new Set(rec.f);med=medium(rec.m);sel=0;while(sel<T.k-1&&!left(sel))sel++;news=[];$('news').hidden=true;playing=anim=fly=null;ptr.clear();hintN=0;
+ const f=full();$('tray').hidden=$('float').hidden=f;$('end').hidden=!f;tray();size();
+ // have the texture ready before the first tap
+ if(med.skin&&!rec.f.length)setTimeout(()=>T===t&&skinOf(t,med,2048),350)}
 const show=n=>{for(const i of['home','shelf','play'])$(i).hidden=i!==n};
 const spot={};addEventListener('scroll',()=>{if($('play').hidden)spot[here]=scrollY},{passive:true});
 function route(){const id=location.hash.slice(1),t=PICS.find(t=>t.id===id),c=CATS.find(c=>slugOf(c[0])===id);sheet();
@@ -134,5 +140,5 @@ $('back').onclick=()=>{location.hash=here};$('shelfBack').onclick=()=>{location.
 // Android's Back: close a sheet, then the picture, then the category, then leave
 native?.App?.addListener('backButton',()=>{if(!$('veil').hidden)sheet();else if(!$('play').hidden)$('back').click();else if(!$('shelf').hidden)$('shelfBack').click();else native.App.minimizeApp()});
 const stageRO=new ResizeObserver(()=>{const r=$('stage').getBoundingClientRect();if(T&&(Math.abs(r.width-W)>1||Math.abs(r.height-H)>1))size()});stageRO.observe($('stage'));
-Promise.all([fetch('index.json').then(r=>r.json()),recall()]).then(async([d])=>{PICS=d;for(const t of d)if((recOf(t.id)?.f.length||0)>=t.n&&!store.w.includes(t.id))store.w.push(t.id);route();try{await load('Animals');opening()}catch{}try{await document.fonts.load('700 20px Gabarito')}catch{}if(T){av=null;redraw()}});
+Promise.all([fetch('index.json').then(r=>r.json()),recall()]).then(async([d])=>{PICS=d;const old=new Set(d.filter(t=>recOf(t.id)?.f&&recOf(t.id).v!==2).map(t=>t.cat));await Promise.all([...old].map(c=>load(c).catch(()=>{})));for(const t of d)if((recOf(t.id)?.f.length||0)>=t.n&&!store.w.includes(t.id))store.w.push(t.id);route();try{await load('Animals');opening()}catch{}try{await document.fonts.load('700 20px Gabarito')}catch{}if(T){av=null;redraw()}});
 }
