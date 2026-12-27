@@ -24,7 +24,7 @@ def numbered(t): # colours that only appear on slivers go last and never get a n
     used={s['c'] for s in t['sh'] if 'l' in s};o=[i for i in range(len(t['pal'])) if i in used]+[i for i in range(len(t['pal'])) if i not in used]
     for s in t['sh']:
         if s['c']>=0:s['c']=o.index(s['c'])
-    t['pal']=[t['pal'][i] for i in o];t['k']=len(used);t['v']=2;return t
+    t['pal']=[t['pal'][i] for i in o];t['k']=len(used);return t
 index=[];seen=set()
 with sync_playwright() as p:
     b=p.chromium.launch()

@@ -2,7 +2,7 @@
 const MEDIA=[
  {id:'vibrant',name:'Vibrant',lch:(l,c,h)=>[l,c*1.14,h]},
  {id:'ink',name:'Dark ink',skin:1,lch:(l,c,h)=>[.2+.72*l**1.5,c*.95,h]},
- {id:'pastel',name:'Pastel',skin:2,lch:(l,c,h)=>[.37+.57*l,c*.92,h]},
+ {id:'pastel',name:'Pastel',skin:2,lch:(l,c,h)=>[.2+.76*l,c*1.08,h]},
  {id:'water',name:'Watercolor',skin:3,lch:(l,c,h)=>[.2+.77*l,c*1.02,h]},
  {id:'pencil',name:'Pencil',skin:4,lch:(l,c,h)=>[.1+.86*l,c*1.02,h]},
  {id:'fiber',name:'Fiber',skin:5,lch:(l,c,h)=>[.1+.84*l,c*.98,h]}];
@@ -24,17 +24,21 @@ function prep(t){if(t.P)return t;t.K=t.clips.map(d=>new Path2D(d));t.P=[];t.Z=[]
 const checks=new WeakMap(); // the grey squares that mark the chosen number
 const marked=g=>{let p=checks.get(g);if(!p){const c=document.createElement('canvas');c.width=c.height=12;const k=c.getContext('2d');k.fillStyle='#d3cbdc';k.fillRect(0,0,12,12);k.fillStyle='#b3a7c2';k.fillRect(0,0,6,6);k.fillRect(6,6,6,6);checks.set(g,p=g.createPattern(c,'repeat'))}return p};
 // done: index => true when the area is coloured. The caller has already scaled g so the picture is 1000 units wide.
-function paint(g,t,m,done,{sel=-1,nums=false,px=1,dpr=1,size=1024}={}){prep(t);let k=-1;g.save();g.beginPath();g.rect(0,0,1000,1000);g.clip();g.fillStyle='#fff';g.fillRect(0,0,1000,1000);g.lineJoin='round';
+function paint(g,t,m,done,{sel=-1,nums=false,px=1,dpr=1,size=1024,sheet=false}={}){prep(t);let k=-1;g.save();g.beginPath();g.rect(0,0,1000,1000);g.clip();g.fillStyle='#fff';g.fillRect(0,0,1000,1000);g.lineJoin='round';
  const sp=marked(g);sp.setTransform(new DOMMatrix().scale(1/px));
  let skin=null;if(m.skin&&t.sh.some((s,i)=>s.c>=0&&done(s.f??i))){const c=skinOf(t,m,size);if(c){skin=g.createPattern(c,'no-repeat');skin.setTransform(new DOMMatrix().scale(1000/c.width))}}
- const isOn=(s,i)=>s.c<0||done(s.f??i),state=i=>{const s=t.sh[i];return isOn(s,i)?2:s.f==null&&s.c===sel?1:0};
+ // uncoloured parts show the same paper or cloth
+ let blank='#fff';if(sheet&&m.skin){const c=sheetOf(m);if(c){blank=g.createPattern(c,'no-repeat');blank.setTransform(new DOMMatrix().scale(1000/c.width))}}
+ const isOn=(s,i)=>s.c<0||done(s.f??i),grey=Math.max(1.1,.75*dpr/px),
+  // colour stays inside the grey line until everything is coloured; then neighbours may overlap a hair, which hides the seams
+  all=t.sh.every(isOn),rim=all?(m.skin===1?4.2:m.skin?2.2:1.4):Math.min(1.4,grey*.75),state=i=>{const s=t.sh[i];return isOn(s,i)?2:s.f==null&&s.c===sel?1:0};
  t.sh.forEach((s,i)=>{const c=s.k??-1;if(c!==k){if(k>=0)g.restore();if(c>=0){g.save();g.clip(t.K[c])}k=c}
   const p=t.P[i],on=isOn(s,i),z=t.Z[i];
-  // when all patches of a shape look the same it is drawn once, whole
-  if(z){const B=t.B[s.o??i],a=state(B[0]),same=B.every(j=>state(j)===a);if(same){if(s.o!=null)return}else{g.save();g.clip(z)}if(!same){draw(s,i,p,on);g.restore();return}}
+  // a shape that runs on behind something is drawn bare and whole first, then each patch of it is coloured where it shows
+  if(z){const B=t.B[s.o??i],a=state(B[0]),whole=all||a<2&&B.every(j=>state(j)===a);if(whole){if(s.o!=null)return}else{if(s.o==null)draw(s,i,p,false,true);if(state(i)){g.save();g.clip(z);draw(s,i,p,on);g.restore()}return}}
   draw(s,i,p,on)});
-  function draw(s,i,p,on){if(on){const col=s.c<0?s.x:tint(t.pal[s.c],m);g.fillStyle=skin||col;g.fill(p);g.strokeStyle=skin||shade(col,.84);g.lineWidth=1.4;g.stroke(p)}
-  else{const f=s.f!=null?t.sh[s.f].c:s.c;g.fillStyle='#fff';g.fill(p);if(f===sel&&s.f==null){g.fillStyle=sp;g.fill(p)}g.strokeStyle='#8d809b';g.lineWidth=Math.max(1.1,.75*dpr/px);g.stroke(p)}}
+  function draw(s,i,p,on,bare){if(on){const col=s.c<0?s.x:tint(t.pal[s.c],m);g.fillStyle=skin||col;g.fill(p);g.strokeStyle=skin||shade(col,.84);g.lineWidth=rim;g.stroke(p)}
+  else{const f=s.f!=null?t.sh[s.f].c:s.c;g.fillStyle=blank;g.fill(p);if(!bare&&f===sel&&s.f==null){g.fillStyle=sp;g.fill(p)}g.strokeStyle='#8d809b';g.lineWidth=grey;g.stroke(p)}}
  if(k>=0)g.restore();
  if(nums){g.textAlign='center';g.textBaseline='middle';t.sh.forEach((s,i)=>{if(!s.l||done(i))return;const n=String(s.c+1);for(const[x,y,r]of s.l){const z=Math.min(r*(n.length>1?1:1.25),30);if(z*px/dpr<5.5)continue;g.font=`700 ${z}px Gabarito,system-ui,sans-serif`;g.fillStyle=s.c===sel?'#1b1024':'#6f6180';g.fillText(n,x,y+z*.05)}})}
  g.restore()}
