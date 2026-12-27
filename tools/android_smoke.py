@@ -38,7 +38,7 @@ def start():adb('shell','am','start','-W','-n',P+'/.MainActivity');time.sleep(8)
 adb('shell','settings','put','global','hide_error_dialogs','1') # the virtual phone's own hiccups, not ours
 adb('shell','cmd','connectivity','airplane-mode','enable');time.sleep(15)
 print(subprocess.run(['adb','install','-r','ColorByNumber.apk'],capture_output=True,text=True).stdout);adb('logcat','-c');start()
-find('Library');time.sleep(4);shot('1-home')
+find('Library');time.sleep(25);shot('1-home') # the virtual phone draws the textures without a graphics chip
 tap(find('Color the red fox'));time.sleep(3)
 if percent()!=0:fail('a new picture should be at 0%')
 shot('2-blank');stage=find('Picture to color')
