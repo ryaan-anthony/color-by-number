@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Color by number</title>
+<meta name="claude:search" content="A playable color by number game for phones. Choose from about 500 pictures in twelve categories such as animals, landscapes, mandalas, flowers, food, vehicles and space, tap numbered areas to fill them, pinch to zoom, and switch between vibrant, dark ink, pastel, watercolor, pencil and fiber looks. Finishing pictures unlocks more pictures. Finished or blank pictures can be saved as images. Also known as paint by numbers or a coloring book app.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:Gabarito;font-weight:500;font-display:swap;src:url(fonts/gabarito-500.woff2) format("woff2")}
+@font-face{font-family:Gabarito;font-weight:700;font-display:swap;src:url(fonts/gabarito-700.woff2) format("woff2")}
+@font-face{font-family:Gabarito;font-weight:800;font-display:swap;src:url(fonts/gabarito-800.woff2) format("woff2")}
+:root{--st:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--sb:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
+:root{color-scheme:light;--ink:#2a1838;--sun:#ffc93c;--paper:#ffffff;--deep:#2a1838;--line:#e4dcea;--hot:#e8365d;--c1:#ff9a76;--c2:#c7b4ff;--c3:#86dcc0;--c4:#ffb3c9;--c5:#ffd97a;--c6:#a9c4f5;--c7:#ffb27a;--c8:#b9a8f0;--c9:#efb5ee;--c10:#ff9c94;--c11:#bfe08a;--c12:#8ed8ea;--stage:#efe9f3;--sheet:#fff6e0;--warn:#b81d43}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--ink:#fdf3e7;--sun:#6b3a75;--paper:#2b1a38;--deep:#1b1024;--line:#4b365a;--c1:#7a3546;--c2:#483a86;--c3:#1d5f5b;--c4:#7d3658;--c5:#76542a;--c6:#2f4a80;--c7:#7a4430;--c8:#3d3578;--c9:#6a3570;--c10:#7c3038;--c11:#45602e;--c12:#235a70;--stage:#1b1024;--sheet:#3a2449;--warn:#ff8fa8}}
+:root[data-theme=dark]{color-scheme:dark;--ink:#fdf3e7;--sun:#6b3a75;--paper:#2b1a38;--deep:#1b1024;--line:#4b365a;--c1:#7a3546;--c2:#483a86;--c3:#1d5f5b;--c4:#7d3658;--c5:#76542a;--c6:#2f4a80;--c7:#7a4430;--c8:#3d3578;--c9:#6a3570;--c10:#7c3038;--c11:#45602e;--c12:#235a70;--stage:#1b1024;--sheet:#3a2449;--warn:#ff8fa8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--sun);color:var(--ink);font:500 16px/1.4 Gabarito,ui-rounded,system-ui,sans-serif;overflow-x:hidden;overflow-x:clip;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,8vw,52px);font-weight:800;line-height:1.02;letter-spacing:-.02em}h2{font-size:28px;font-weight:800;line-height:1.05}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+canvas{display:block}svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+.in{max-width:1080px;margin:auto;padding:0 max(18px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<main id="home">
+<style>
+#top{padding:calc(22px + var(--st)) 0 26px}
+#top .in{display:grid;gap:18px}
+#top header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#hero{position:relative;width:100%;border-radius:28px;overflow:hidden;aspect-ratio:1.08;background:#fff;display:block}
+#hero canvas{width:100%;height:100%;object-fit:cover}
+#hero b{position:absolute;left:14px;bottom:14px;background:var(--hot);color:#fff;font-weight:700;font-size:18px;padding:11px 20px;border-radius:99px}
+.media{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.media button{background:var(--paper);border-radius:18px;padding:7px 7px 9px;font-weight:700;font-size:15px;box-shadow:0 0 0 0 var(--ink);transition:box-shadow .15s}
+.media button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.media canvas{width:100%;aspect-ratio:2;border-radius:12px;margin-bottom:6px;background:#fff}
+@media(min-width:680px){#top .in{grid-template-columns:1.15fr 1fr;align-items:center;gap:18px 28px}#hero{grid-row:1/3;grid-column:1}#top header{align-self:end}#top .media{align-self:start;grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="top"><div class="in"><header><h1>Color by number</h1><claude-share></claude-share></header><button id="hero" aria-label="Color the red fox"><canvas></canvas><b>Color this one</b></button><div class="media" id="homeMedia" role="group" aria-label="Palette"></div></div></section>
+<style>
+#mine{background:var(--deep);color:#fdf3e7;padding:26px 0}
+#cats{background:var(--paper);padding:28px 0 30px}
+#cats .g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 6px;margin-top:18px}
+#cats button{display:grid;justify-items:center;gap:7px;font-weight:700;font-size:14px;line-height:1.1;align-content:start}
+#cats i{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--k);color:var(--ink)}
+#cats svg{width:28px;height:28px}
+
+@media(min-width:680px){#cats .g{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.shelf{padding:28px 0 32px;background:var(--k)}
+.in>header{display:flex;justify-content:space-between;align-items:center;gap:12px}.more{min-height:44px;padding:0 18px;border-radius:99px;font-weight:700;background:var(--paper);flex:none}
+#shelf{background:var(--k);min-height:100%}#shelf header{position:sticky;top:0;z-index:2;background:var(--k);padding:calc(8px + var(--st)) 0 8px;justify-content:flex-start}#shelf h2{flex:1}#shelfBack{width:46px;height:46px;margin-left:-10px;display:grid;place-items:center}#shelfBack svg{width:27px}#shelfCount{font-weight:700}#shelf .in{padding-bottom:calc(40px + var(--sb))}#shelves .shelf:last-child{padding-bottom:calc(32px + var(--sb))}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+@media(min-width:680px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.row{display:flex;gap:14px;overflow-x:auto;margin-top:16px;padding-bottom:4px;scroll-snap-type:x proximity}.row .tile{flex:0 0 150px;scroll-snap-align:start}
+.tile{text-align:left;font-weight:700;display:block;width:100%}
+.tile span{display:block;position:relative;border-radius:20px;overflow:hidden;background:#fff;aspect-ratio:1;margin-bottom:8px}
+.tile canvas{width:100%;height:100%}
+.tile u{position:absolute;left:10px;right:10px;bottom:10px;height:8px;border-radius:9px;background:#fffd;overflow:hidden;box-shadow:0 0 0 2px #fffd}.tile u::after{content:"";display:block;height:100%;width:var(--p);background:var(--hot);border-radius:9px}
+.tile small{display:block;font-size:14px;font-weight:500}.tile:disabled{cursor:default}.tile:disabled canvas{opacity:.45}
+.lock{width:46px;height:46px;border-radius:50%;background:#2a1838;color:#fff;display:grid;place-items:center;flex:none}.lock svg{width:24px}.tile .lock{position:absolute;inset:0;margin:auto}
+.tile em{position:absolute;right:9px;top:9px;width:30px;height:30px;border-radius:50%;background:var(--hot);color:#fff;display:grid;place-items:center}.tile em svg{width:18px;stroke-width:3}
+</style>
+<section id="mine" hidden><div class="in"><h2>My pictures</h2><div class="row"></div></div></section>
+<section id="cats"><div class="in"><h2>Library</h2><div class="g"></div></div></section>
+<div id="shelves"></div>
+</main>
+<main id="shelf" hidden><div class="in"><header><button id="shelfBack" aria-label="Back to library"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="shelfName"></h2><span id="shelfCount"></span></header><div class="tiles"></div></div></main>
+<style>
+#stage.wait::after{content:"";position:absolute;inset:0;margin:auto;width:54px;height:54px;border-radius:50%;border:6px solid var(--line);border-top-color:var(--hot);animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}
+#play{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--stage);user-select:none;-webkit-user-select:none}
+#bar{display:flex;align-items:center;gap:4px;padding:calc(6px + var(--st)) 8px 6px;background:var(--paper)}
+#bar button,#float button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none}#bar svg,#float svg{width:25px;height:25px}
+#bar div{flex:1;padding-left:4px;line-height:1.15}#name{font-weight:800;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pct{font-size:14px}
+#stage{flex:1;position:relative;overflow:hidden;min-height:0}#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#float{position:absolute;right:12px;bottom:12px;display:grid;gap:10px}#float button{background:var(--paper);box-shadow:0 2px 8px #2a183833}
+#tray{background:var(--paper);display:flex;gap:10px;overflow-x:auto;padding:12px 14px calc(16px + var(--sb));scrollbar-width:none}#tray::-webkit-scrollbar{display:none}
+#tray button{flex:none;width:52px;height:52px;border-radius:50%;padding:4px;background:conic-gradient(var(--ink) var(--p),var(--line) 0);transition:transform .15s}
+#tray button b{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--k);color:var(--t);border:3px solid var(--paper);font-weight:800;font-size:18px}
+#tray button[aria-pressed=true]{transform:scale(1.14);--line:#e8365d55;background:conic-gradient(var(--hot) var(--p),var(--line) 0)}
+#tray button.done{order:1;opacity:.45}#tray svg{width:20px;stroke-width:3.5}
+#tray .nudge{animation:n .45s}@keyframes n{25%{transform:translateY(-9px)}50%{transform:none}75%{transform:translateY(-5px)}}
+#end{background:var(--hot);color:#fff;padding:18px 18px calc(22px + var(--sb));display:grid;gap:14px;text-align:center}
+#news{font-size:19px;font-weight:700}#end div{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;width:100%;margin:auto}
+.btn{min-height:50px;border-radius:99px;font-weight:700;font-size:17px;padding:0 20px;background:var(--ink);color:var(--paper)}#end .btn{background:#fff;color:#2a1838}
+#veil{position:fixed;inset:0;background:#1b102499;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--sheet);width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:22px 18px calc(26px + var(--sb));display:grid;gap:16px;max-height:92%;overflow:auto}
+.sheet .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.sheet .two button{font-weight:700;text-align:center}.two canvas,#out img{-webkit-touch-callout:default;width:100%;border-radius:18px;background:#fff;margin-bottom:9px;aspect-ratio:1;object-fit:contain;display:block}
+#again{min-height:44px;font-weight:700;color:var(--warn)}#msg:empty{display:none}#msg{text-align:center}
+</style>
+<section id="play" hidden>
+<div id="bar"><button id="back" aria-label="Back to library"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><p id="name"></p><p id="pct"></p></div>
+<button id="bMedia" aria-label="Palette"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1.6 0 2-1 1.6-2.2-.5-1.5.3-2.8 1.9-2.8H18a3 3 0 003-3c0-5.5-4-10-9-10z"/><path d="M7.5 12h.01M9.5 7.8h.01M14.5 7.5h.01M17.3 11h.01" stroke-width="3"/></svg></button>
+<button id="bSave" aria-label="Save picture"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg></button></div>
+<div id="stage"><canvas id="cv" role="img" aria-label="Picture to color"></canvas><div id="float"><button id="bFit" aria-label="Show whole picture"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button id="bHint" aria-label="Find the next area"><svg viewBox="0 0 24 24"><path d="M9.5 18h5M10.5 21h3M12 3a6 6 0 00-3.7 10.7c.7.6 1.2 1.3 1.2 2.3h5c0-1 .5-1.7 1.2-2.3A6 6 0 0012 3z"/></svg></button></div></div>
+<div id="tray"></div>
+<div id="end" hidden><h2>Finished</h2><p id="news" role="status" hidden></p><div><button class="btn" id="bReplay">Replay</button><button class="btn" id="bSave2">Save picture</button></div></div>
+</section>
+<div id="veil" hidden>
+<div class="sheet" id="sMedia" role="dialog" aria-label="Palette"><h2>Palette</h2><div class="media" id="playMedia" role="group"></div></div>
+<div class="sheet" id="sSave" role="dialog" aria-label="Save"><h2>Save</h2><div class="two" id="pick"><button id="xMine"><canvas width="360" height="360"></canvas>My picture</button><button id="xRaw"><canvas width="360" height="360"></canvas>Blank template</button></div><div id="out" hidden></div><p id="msg" role="status"></p><button id="again">Start over</button></div>
+</div>
+<script src="paint.js"></script><script src="app.js"></script>
+</body></html>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Color by Number</string>
+    <string name="title_activity_main">Color by Number</string>
+    <string name="package_name">com.ryaananthony.colorbynumber</string>
+    <string name="custom_url_scheme">com.ryaananthony.colorbynumber</string>
+</resources>

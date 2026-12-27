@@ -1,0 +1,8 @@
+// Added only to the virtual iPhone's copy of the game: plays by itself and turns the screen green if all is well
+(async()=>{const $=i=>document.getElementById(i),wait=ms=>new Promise(r=>setTimeout(r,ms)),until=async f=>{for(let i=0;i<120;i++){if(f())return;await wait(500)}throw f+''};
+const show=(c,t)=>{const d=document.createElement('div');d.style.cssText='position:fixed;inset:0 0 70% 0;z-index:99;font:700 24px sans-serif;padding:90px 20px;color:#fff;background:'+c;d.textContent=t;document.body.append(d)};
+try{await until(()=>document.querySelector('#homeMedia button'));await wait(1500);const before=(await Capacitor.Plugins.Preferences.get({key:'ci'})).value;location.hash='fox';await until(()=>/%/.test($('pct').textContent)&&$('tray').children.length);await wait(800);
+ if(before){if($('pct').textContent!==before)throw`was ${before}, now ${$('pct').textContent}`;return show('#00a000','kept '+before)}
+ for(let i=0;i<8;i++){$('bHint').click();await wait(900);const r=$('cv').getBoundingClientRect(),o={pointerId:1,clientX:r.x+r.width/2,clientY:r.y+r.height/2,bubbles:true};$('cv').dispatchEvent(new PointerEvent('pointerdown',o));$('cv').dispatchEvent(new PointerEvent('pointerup',o));await wait(700)}
+ $('bFit').click();await wait(700);const p=$('pct').textContent;if(parseInt(p)<5)throw'only reached '+p;$('bSave').click();await wait(500);$('xMine').click();await until(()=>$('msg').textContent&&!/…/.test($('msg').textContent));if($('msg').textContent!=='Saved to Photos')throw$('msg').textContent;
+ await Capacitor.Plugins.Preferences.set({key:'ci',value:p});$('veil').click();show('#00a000','colored '+p+' and saved')}catch(e){show('#c00000',String(e?.message||e))}})();

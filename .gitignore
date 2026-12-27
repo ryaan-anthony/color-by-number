@@ -1,0 +1,6 @@
+node_modules/
+shots/
+*.apk
+.DS_Store
+art/sheets/
+__pycache__/

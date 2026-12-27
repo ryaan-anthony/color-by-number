@@ -1,0 +1,13 @@
+{
+  "appId": "com.ryaananthony.colorbynumber",
+  "appName": "Color by Number",
+  "webDir": "game",
+  "backgroundColor": "#ffc93c",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover",
+      "style": "DEFAULT"
+    }
+  }
+}
