@@ -20,6 +20,8 @@ def pictures(): # small copies in the build log, for when the files can't be dow
         im=Image.open(f).convert('RGB');im.thumbnail((300,660));b=io.BytesIO();im.save(b,'JPEG',quality=60);print(f'PICTURE {os.path.basename(f)} {base64.b64encode(b.getvalue()).decode()}')
 def fail(m):
     log=adb('logcat','-d');open('shots/logcat.txt','w').write(log);shot('failed');print('FAIL:',m,[t for t,_ in nodes() if t][:40])
+    print('WHY\n'+'\n'.join([l[:400] for l in log.splitlines() if re.search(r' F DEBUG|F libc|Fatal signal|FATAL EXCEPTION|ANR in|not responding|lowmemorykiller|lmkd.*[Kk]ill|has died|Force finishing|ActivityManager: Killing|exited due to|Input dispatching timed out|OutOfMemory|GL error|Renderer process|gpu.*(crash|lost)',l)][-60:]))
+    print(adb('shell','dumpsys','activity','exit-info',P)[:2500])
     print('\n'.join([l for l in log.splitlines() if re.search(r'FATAL|Uncaught|Capacitor|Killing|Fatal signal|AndroidRuntime|'+re.escape(P),l)][-90:]));pictures();sys.exit(1)
 def find(label,tries=15):
     for _ in range(tries):

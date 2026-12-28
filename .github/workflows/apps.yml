@@ -1,6 +1,6 @@
 name: Apps
 on:
-  push: { branches: [main], tags: ['v*'] }
+  push: { branches: [main, android-check], tags: ['v*'] }
   pull_request:
   workflow_dispatch:
 permissions: { contents: read }
@@ -49,6 +49,7 @@ jobs:
   android-phone:
     needs: android
     runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { try: [1, 2, 3, 4, 5] } }
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -69,7 +70,7 @@ jobs:
           script: pip install --quiet --break-system-packages pillow && python3 tools/android_smoke.py
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: android-screenshots, path: shots }
+        with: { name: "android-screenshots-${{ matrix.try }}", path: shots }
   iphone:
     runs-on: macos-26-intel
     timeout-minutes: 45
