@@ -27,15 +27,15 @@ canvas{display:block}svg{display:block;fill:none;stroke:currentColor;stroke-widt
 #top .in{display:grid;gap:18px}
 #top header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 #hero{position:relative;width:100%;border-radius:28px;overflow:hidden;aspect-ratio:1.08;background:#fff;display:block}
-#hero canvas{width:100%;height:100%;object-fit:cover}
+#hero img{display:block;width:100%;height:100%;object-fit:cover}
 #hero b{position:absolute;left:14px;bottom:14px;background:var(--hot);color:#fff;font-weight:700;font-size:18px;padding:11px 20px;border-radius:99px}
 .media{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .media button{background:var(--paper);border-radius:18px;padding:7px 7px 9px;font-weight:700;font-size:15px;box-shadow:0 0 0 0 var(--ink);transition:box-shadow .15s}
 .media button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
-.media canvas{width:100%;aspect-ratio:2;border-radius:12px;margin-bottom:6px;background:#fff}
+.media canvas,.media img{display:block;width:100%;aspect-ratio:2;border-radius:12px;margin-bottom:6px;background:#fff}
 @media(min-width:680px){#top .in{grid-template-columns:1.15fr 1fr;align-items:center;gap:18px 28px}#hero{grid-row:1/3;grid-column:1}#top header{align-self:end}#top .media{align-self:start;grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<section id="top"><div class="in"><header><h1>Color by number</h1><claude-share></claude-share></header><button id="hero" aria-label="Color the red fox"><canvas></canvas><b>Color this one</b></button><div class="media" id="homeMedia" role="group" aria-label="Palette"></div></div></section>
+<section id="top"><div class="in"><header><h1>Color by number</h1><claude-share></claude-share></header><button id="hero" aria-label="Color the red fox"><img src="looks/hero.jpg" alt=""><b>Color this one</b></button><div class="media" id="homeMedia" role="group" aria-label="Palette"></div></div></section>
 <style>
 #mine{background:var(--deep);color:#fdf3e7;padding:26px 0}
 #cats{background:var(--paper);padding:28px 0 30px}

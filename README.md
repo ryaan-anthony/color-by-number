@@ -24,3 +24,5 @@ Draw them at the end of a file in `art/categories/`, then run `python3 art/build
 `android/app/sideload.keystore` only signs builds for your own devices, and its password is public. A Google Play release needs a separate private key that is never committed.
 
 The Gabarito font is under the SIL Open Font License (`game/fonts/gabarito-LICENSE.txt`).
+
+`python3 art/looks.py` redraws the home screen's previews after a change to `media.js` or `paint.js`.

@@ -1,6 +1,6 @@
 // Plays the real screens in a phone-sized browser, with a stand-in for the phone's own storage, haptics and Photos
 const {chromium,webkit}=require('playwright'),A=require('assert'),http=require('http'),fs=require('fs'),path=require('path');
-const G=path.join(__dirname,'../game'),TYPE={html:'text/html',js:'text/javascript',json:'application/json',woff2:'font/woff2',txt:'text/plain'};
+const G=path.join(__dirname,'../game'),TYPE={html:'text/html',js:'text/javascript',json:'application/json',woff2:'font/woff2',jpg:'image/jpeg',txt:'text/plain'};
 const shots=process.env.SHOTS;if(shots)fs.mkdirSync(shots,{recursive:true});
 const srv=http.createServer((q,r)=>{const f=path.join(G,q.url.split(/[?#]/)[0].replace(/\/$/,'/index.html'));if(!f.startsWith(G)||!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':TYPE[f.split('.').pop()]});fs.createReadStream(f).pipe(r)});
 const index=JSON.parse(fs.readFileSync(G+'/index.json')),art={};for(const t of index)(art[t.cat]||=new Map(JSON.parse(fs.readFileSync(`${G}/art/${t.cat.toLowerCase()}.json`)).map(t=>[t.id,t])));
@@ -16,9 +16,9 @@ const phone=()=>{ // the native side, kept in localStorage so that it outlives a
  const open=async id=>{await hash(id);await g.waitForSelector('#tray button, #end:not([hidden])',{state:'attached'});await wait(350)};
  const play=async(t,part=1)=>{await open(t.id);const q=await g.locator('#stage').boundingBox(),k=Math.min(q.width,q.height)/1000*.97;let left=Math.ceil(t.sh.filter(s=>s.l).length*part);
   for(let c=0;c<t.k&&left;c++){await g.locator('#tray button').nth(c).evaluate(b=>b.disabled||b.click());for(const s of t.sh)if(s.l&&s.c===c&&left){await g.mouse.click(q.x+(q.width-1000*k)/2+s.l[0][0]*k,q.y+(q.height-1000*k)/2+s.l[0][1]*k);left--}}await wait(1000)};
- await g.goto(U);await g.waitForSelector('#homeMedia button');await wait(900);await shot('1-home');
+ await g.goto(U);await g.waitForSelector('#homeMedia button');await wait(900);A.ok(await g.evaluate(()=>[...document.querySelectorAll('#hero img,#homeMedia img')].filter(i=>i.naturalWidth>300).length===7),'a preview is missing');await shot('1-home');
  // FAST=1: textures are checked once, above, and the rest is played in flat color, for machines without a graphics chip
- if(process.env.FAST){await ctx.addInitScript(()=>{const f=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){return k==='webgl2'?null:f.call(this,k,...a)}});await g.evaluate(()=>{GL=null;skins.clear();for(const k in blanks)delete blanks[k]})}
+ if(process.env.FAST){await ctx.addInitScript(()=>{const f=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){return k==='webgl2'?null:f.call(this,k,...a)}});const made=await g.evaluate(async()=>{const c=skinOf(prep((await(await fetch('art/animals.json')).json()).find(t=>t.id==='fox')),MEDIA.find(m=>m.id==='pencil'),640);return c?.marks||0});console.log('strokes in a pencil fox:',made);if(process.env.BROWSER!=='webkit')A.ok(made>2000);await g.evaluate(()=>{GL=null;skins.clear();for(const k in blanks)delete blanks[k]})}
  A.equal(await g.locator('.shelf').count(),12);A.ok(await g.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'sideways scroll');
  // locked pictures stay shut, even by link
  await hash('hibiscus');await wait(300);A.ok(await g.isVisible('#home'));

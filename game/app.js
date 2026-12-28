@@ -43,13 +43,8 @@ const thumbIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersectin
 function tile(t){const b=document.createElement('button'),r=recOf(t.id),n=r?.f.length||0,ok=canOpen(t);b.t=t;b.className='tile';b.disabled=!ok;b.innerHTML='<span><canvas></canvas>'+(n>=t.n?`<em>${TICK}</em>`:n?`<u style="--p:${Math.max(4,n/t.n*100)}%"></u>`:'')+(ok?'':`<i class="lock">${LOCK}</i>`)+'</span>';b.append(t.name);if(!ok){const q=document.createElement('small');q.textContent=`Finish ${needPic(t)} more`;b.append(q)}b.onclick=()=>location.hash=t.id;thumbIO.observe(b);return b}
 // textures take a moment to make, so previews appear one per frame
 const jobs=[];const later=f=>{if(jobs.push(f)>1)return;const step=()=>{jobs[0]();jobs.shift();if(jobs.length)requestAnimationFrame(step)};requestAnimationFrame(step)};
-function mediaButtons(box,get,set,art){box.replaceChildren(...MEDIA.map(m=>{const b=document.createElement('button'),c=document.createElement('canvas');b.append(c,m.name);b.setAttribute('aria-pressed',get()===m.id);
- const[t,x,y,s]=art(),g=setup(c,240,120);g.scale(s,s);g.translate(-x,-y);later(()=>paint(g,t,m,yes,{size:640}));b.onclick=()=>{set(m.id);for(const o of box.children)o.setAttribute('aria-pressed',o===b)};return b}))}
-const heroPic=()=>PICS.find(t=>t.id==='fox');
-function hero(){const c=$('hero').firstElementChild,g=setup(c,1000,926),t=heroPic();
- // one slice of the picture in each medium
- MEDIA.forEach((m,i)=>{const a=i*200-100,b=a+200;g.save();g.beginPath();g.moveTo(a+90,0);g.lineTo(b+90,0);g.lineTo(b-90,926);g.lineTo(a-90,926);g.clip();g.translate(0,-50);paint(g,t,m,yes);g.restore()});
- g.strokeStyle='#fff';g.lineWidth=7;for(let i=1;i<6;i++){g.beginPath();g.moveTo(i*200-10,0);g.lineTo(i*200-190,926);g.stroke()}}
+function mediaButtons(box,get,set,art){box.replaceChildren(...MEDIA.map(m=>{const b=document.createElement('button'),c=document.createElement(art?'canvas':'img');b.append(c,m.name);b.setAttribute('aria-pressed',get()===m.id);
+ if(art){const[t,x,y,s]=art(),g=setup(c,240,120);g.scale(s,s);g.translate(-x,-y);later(()=>paint(g,t,m,yes,{size:640}))}else{c.alt='';c.src=`looks/${m.id}.jpg`}b.onclick=()=>{set(m.id);for(const o of box.children)o.setAttribute('aria-pressed',o===b)};return b}))}
 const slugOf=n=>'in-'+n.toLowerCase(),won=n=>inCat(n).filter(t=>store.w.includes(t.id)).length;
 function lists(){queue.clear();
  $('cats').querySelector('.g').replaceChildren(...CATS.map(([n,d,k])=>{const b=document.createElement('button');b.innerHTML=`<i style="--k:var(${k})">${ic(d)}</i><span>${n}</span>`;b.onclick=()=>location.hash=slugOf(n);return b}));
@@ -57,7 +52,7 @@ function lists(){queue.clear();
  $('shelves').replaceChildren(...CATS.map(([n,,k])=>{const s=document.createElement('section'),a=inCat(n),open=a.filter(canOpen),fresh=open.filter(t=>!store.w.includes(t.id));s.className='shelf';s.style.setProperty('--k',`var(${k})`);
   s.innerHTML=`<div class="in"><header><h2>${n}</h2><button class="more">All ${a.length}</button></header><div class="tiles"></div></div>`;s.querySelector('.more').onclick=()=>location.hash=slugOf(n);s.querySelector('.tiles').append(...[...fresh,...open.filter(t=>!fresh.includes(t))].slice(0,4).map(tile));return s}))}
 function shelf([n,,k]){queue.clear();$('shelf').style.setProperty('--k',`var(${k})`);$('shelfName').textContent=n;$('shelfCount').textContent=`${won(n)} of ${inCat(n).length}`;$('shelf').querySelector('.tiles').replaceChildren(...inCat(n).map(tile))}
-const opening=()=>{hero();mediaButtons($('homeMedia'),()=>store.m,v=>{store.m=v;save();lists()},()=>[PICS.find(t=>t.id==='hummingbird'),0,300,.6])};
+const opening=()=>{mediaButtons($('homeMedia'),()=>store.m,v=>{store.m=v;save();lists()})};
 $('hero').onclick=()=>location.hash='fox';
 
 /* ---- coloring screen ---- */
@@ -142,5 +137,5 @@ $('back').onclick=()=>{location.hash=here};$('shelfBack').onclick=()=>{location.
 // Android's Back: close a sheet, then the picture, then the category, then leave
 native?.App?.addListener('backButton',()=>{if(!$('veil').hidden)sheet();else if(!$('play').hidden)$('back').click();else if(!$('shelf').hidden)$('shelfBack').click();else native.App.minimizeApp()});
 const stageRO=new ResizeObserver(()=>{const r=$('stage').getBoundingClientRect();if(T&&(Math.abs(r.width-W)>1||Math.abs(r.height-H)>1))size()});stageRO.observe($('stage'));
-Promise.all([fetch('index.json').then(r=>r.json()),recall()]).then(async([d])=>{PICS=d;const old=new Set(d.filter(t=>recOf(t.id)?.f&&recOf(t.id).v!==3).map(t=>t.cat));await Promise.all([...old].map(c=>load(c).catch(()=>{})));for(const t of d)if((recOf(t.id)?.f.length||0)>=t.n&&!store.w.includes(t.id))store.w.push(t.id);route();try{await load('Animals');opening()}catch{}try{await document.fonts.load('700 20px Gabarito')}catch{}if(T){av=null;redraw()}});
+Promise.all([fetch('index.json').then(r=>r.json()),recall()]).then(async([d])=>{PICS=d;const old=new Set(d.filter(t=>recOf(t.id)?.f&&recOf(t.id).v!==3).map(t=>t.cat));await Promise.all([...old].map(c=>load(c).catch(()=>{})));for(const t of d)if((recOf(t.id)?.f.length||0)>=t.n&&!store.w.includes(t.id))store.w.push(t.id);opening();route();try{await document.fonts.load('700 20px Gabarito')}catch{}if(T){av=null;redraw()}});
 }
