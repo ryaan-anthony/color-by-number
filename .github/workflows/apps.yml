@@ -18,9 +18,11 @@ jobs:
         run: npm test
       - run: npx playwright install --with-deps chromium webkit
       - name: Every screen, in Android's browser engine
+        timeout-minutes: 20
         run: npm run test:screen
         env: { SHOTS: shots/android, FAST: 1 }
       - name: Every screen, in the iPhone's browser engine
+        timeout-minutes: 20
         run: npm run test:screen
         env: { SHOTS: shots/iphone, BROWSER: webkit, FAST: 1 }
       - uses: actions/upload-artifact@v4
